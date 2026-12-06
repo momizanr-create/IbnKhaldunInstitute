@@ -1690,13 +1690,13 @@ app.get('/sitemap.xml', async (req, res) => {
     const courses = await Course.find({ isActive: true }).select('slug updatedAt').lean();
     const urls = [
       { loc: base + '/', priority: '1.0' },
-      { loc: base + '/#/courses', priority: '0.9' },
-      { loc: base + '/#/instructors', priority: '0.7' },
-      { loc: base + '/#/blog', priority: '0.7' },
-      { loc: base + '/#/about', priority: '0.6' },
-      { loc: base + '/#/contact', priority: '0.5' },
+      { loc: base + '/courses', priority: '0.9' },
+      { loc: base + '/instructors', priority: '0.7' },
+      { loc: base + '/blog', priority: '0.7' },
+      { loc: base + '/about', priority: '0.6' },
+      { loc: base + '/contact', priority: '0.5' },
       ...courses.map(c => ({
-        loc: `${base}/#/course/${encodeURIComponent(c.slug)}`,
+        loc: `${base}/course/${encodeURIComponent(c.slug)}`,
         lastmod: c.updatedAt?.toISOString().slice(0, 10),
         priority: '0.8',
       })),

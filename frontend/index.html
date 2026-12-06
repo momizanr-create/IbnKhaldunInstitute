@@ -2,6 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8" />
+<base href="/" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#066144" />
 <title>ইবনে খালদুন ইনস্টিটিউট – অনলাইনে নতুন দক্ষতা অর্জন করুন</title>
@@ -2658,50 +2659,62 @@ window.addEventListener('resize', () => {
 });
 
 // ============================================================
-// URL HASH ROUTING — প্রতিটি পেজ/কোর্স/ক্যাটাগরির আলাদা লিংক
+// CLEAN URL ROUTING (History API) — প্রতিটি পেজ/কোর্স/ক্যাটাগরির আলাদা লিংক
 // ============================================================
 
-// Hash format examples:
-//   #/home
-//   #/courses
-//   #/courses?cat=কুরআন
-//   #/courses?cat=কুরআন&sub=তাজবীদ
-//   #/courses?type=live
-//   #/course/COURSE_ID
-//   #/course/COURSE_SLUG
-//   #/topic/TOPIC_SLUG
-//   #/instructor/INSTRUCTOR_ID
-//   #/blog
-//   #/about
-//   #/contact
-//   #/dashboard
+// URL format examples:
+//   /                      (হোম পেজ)
+//   /courses
+//   /courses?cat=কুরআন
+//   /courses?cat=কুরআন&sub=তাজবীদ
+//   /courses?type=live
+//   /course/COURSE_SLUG
+//   /topic/TOPIC_SLUG
+//   /instructor/INSTRUCTOR_ID
+//   /instructors
+//   /blog
+//   /about
+//   /contact
+//   /dashboard
 
 let _navLock = false; // prevent double-fire
+const _KNOWN_PAGES = ['home','courses','blog','about','contact','instructors','dashboard'];
 
-function buildHash(page, ...args){
+function buildPath(page, ...args){
   const pageMap = {
-    'home':             '#/home',
-    'courses':          '#/courses',
-    'blog':             '#/blog',
-    'about':            '#/about',
-    'contact':          '#/contact',
-    'instructors':      '#/instructors',
-    'dashboard':        '#/dashboard',
-    'course-detail':    args[0] ? '#/course/'+encodeURIComponent(args[0]) : '#/courses',
-    'topic':            args[0] ? '#/topic/'+encodeURIComponent(args[0])  : '#/home',
-    'instructor-profile': args[0] ? '#/instructor/'+encodeURIComponent(args[0]) : '#/instructors',
+    'home':             '/',
+    'courses':          '/courses',
+    'blog':             '/blog',
+    'about':            '/about',
+    'contact':          '/contact',
+    'instructors':      '/instructors',
+    'dashboard':        '/dashboard',
+    'course-detail':    args[0] ? '/course/'+encodeURIComponent(args[0]) : '/courses',
+    'topic':            args[0] ? '/topic/'+encodeURIComponent(args[0])  : '/',
+    'instructor-profile': args[0] ? '/instructor/'+encodeURIComponent(args[0]) : '/instructors',
   };
-  return pageMap[page] || '#/home';
+  return pageMap[page] || '/';
+}
+// backward-compatible alias
+const buildHash = buildPath;
+
+function _currentPath(){
+  return window.location.pathname + window.location.search;
+}
+
+function _notifyNavigation(){
+  try{ window.dispatchEvent(new Event('tia:navigate')); }catch(e){}
 }
 
 function navigate(page, ...args){
-  // Update URL hash (triggers hashchange → _doNavigate)
-  const hash = buildHash(page, ...args);
-  if (window.location.hash !== hash){
-    window.location.hash = hash;
+  const path = buildPath(page, ...args);
+  if (_currentPath() !== path){
+    history.pushState(null, '', path);
+    _doNavigate(path);
+    _notifyNavigation();
   } else {
-    // Same hash — force re-render
-    _doNavigate(hash);
+    // Same URL — force re-render
+    _doNavigate(path);
   }
 }
 
@@ -2713,24 +2726,47 @@ function navigateCourses(opts){
   if (opts.sub)  params.set('sub',  opts.sub);
   if (opts.type) params.set('type', opts.type);
   const qs = params.toString();
-  window.location.hash = '#/courses' + (qs ? '?'+qs : '');
+  const path = '/courses' + (qs ? '?'+qs : '');
+  if (_currentPath() !== path) history.pushState(null, '', path);
+  _doNavigate(path);
+  _notifyNavigation();
 }
 
-function _doNavigate(hash){
+// Convert old-style links (https://site/#/courses) to clean URLs
+function _normalizeLegacyUrl(){
+  const h = window.location.hash;
+  if (h && h.startsWith('#/')){
+    let p = h.slice(1);
+    if (p === '/home' || p.startsWith('/home?')) p = '/' + p.slice(5);
+    history.replaceState(null, '', p);
+  }
+  // /home → /
+  if (window.location.pathname === '/home' || window.location.pathname === '/home/'){
+    history.replaceState(null, '', '/' + window.location.search);
+  }
+  // remove trailing slash (except root)
+  const pn = window.location.pathname;
+  if (pn.length > 1 && pn.endsWith('/')){
+    history.replaceState(null, '', pn.replace(/\/+$/, '') + window.location.search);
+  }
+}
+
+function _doNavigate(path){
   if (_navLock) return;
   _navLock = true;
   setTimeout(()=>{ _navLock=false; }, 50);
 
-  hash = hash || window.location.hash || '#/home';
-  // Strip leading #
-  const raw = hash.startsWith('#') ? hash.slice(1) : hash;
+  path = path || _currentPath();
   // Split path and query
-  const [pathPart, queryPart] = raw.split('?');
-  const segments = pathPart.replace(/^\//, '').split('/');
-  const params   = new URLSearchParams(queryPart || '');
+  const qIdx = path.indexOf('?');
+  const pathPart  = qIdx >= 0 ? path.slice(0, qIdx) : path;
+  const queryPart = qIdx >= 0 ? path.slice(qIdx + 1) : '';
+  const segments = pathPart.replace(/^\/+/, '').split('/');
+  const params   = new URLSearchParams(queryPart);
 
   const seg0 = segments[0] || 'home';
-  const seg1 = segments[1] ? decodeURIComponent(segments[1]) : '';
+  let seg1 = '';
+  try{ seg1 = segments[1] ? decodeURIComponent(segments[1]) : ''; }catch(e){ seg1 = segments[1] || ''; }
 
   let page = seg0;
   let args = [];
@@ -2741,6 +2777,11 @@ function _doNavigate(hash){
   else if (seg0 === 'instructor') { page = 'instructor-profile'; args = [seg1]; }
   else if (seg0 === 'courses')    { page = 'courses'; }
   else if (seg0 === 'home' || seg0 === '') { page = 'home'; }
+  else if (!_KNOWN_PAGES.includes(seg0)) {
+    // Unknown URL → go to home with a clean address
+    page = 'home';
+    history.replaceState(null, '', '/');
+  }
 
   // Stop any playing video when leaving course-detail
   if (page !== 'course-detail' && typeof TIA_PLAYER !== 'undefined' && TIA_PLAYER){
@@ -2822,19 +2863,21 @@ function _syncCoursesUrl(){
   if (sub)  params.set('sub',  sub);
   if (type) params.set('type', type);
   const qs = params.toString();
-  const newHash = '#/courses' + (qs ? '?'+qs : '');
-  if (window.location.hash !== newHash){
-    history.replaceState(null, '', newHash);
+  const newPath = '/courses' + (qs ? '?'+qs : '');
+  if (_currentPath() !== newPath){
+    history.replaceState(null, '', newPath);
   }
 }
 
-// Listen to hash changes (back/forward + manual URL entry)
-window.addEventListener('hashchange', ()=> _doNavigate(window.location.hash));
+// Back/forward buttons
+window.addEventListener('popstate', ()=>{ _doNavigate(_currentPath()); _notifyNavigation(); });
 
 // Initial load
 document.addEventListener('DOMContentLoaded', ()=>{
-  const h = window.location.hash;
-  _doNavigate(h && h.length > 1 ? h : '#/home');
+  _normalizeLegacyUrl();
+  // Give every data-nav link a real, crawlable href (clean URL)
+  $$('a[data-nav]').forEach(a=>{ a.setAttribute('href', buildPath(a.dataset.nav)); });
+  _doNavigate(_currentPath());
 });
 
 document.addEventListener('click', e=>{
@@ -3778,7 +3821,7 @@ function courseCard(c){
     ? `<div><span class="price-now">৳${fmt(c.price)}</span>${c.oldPrice>c.price?`<span class="price-old">৳${fmt(c.oldPrice)}</span>`:''}</div>`
     : `<div class="price-free">Free</div>`;
   const slug = c.slug || c._id;
-  const courseUrl = '#/course/'+encodeURIComponent(slug);
+  const courseUrl = '/course/'+encodeURIComponent(slug);
   return `
   <a class="card" href="${courseUrl}" onclick="navigate('course-detail','${c._id}');return false;" style="cursor:pointer;display:block;text-decoration:none;color:inherit">
     <div class="card-img">
@@ -5766,12 +5809,12 @@ onSwr('/api/settings/joinSection', (js)=>applyJoinSection(js));
   // Initial track
   const track = () => send('/api/analytics/track', {
     sessionId: sid,
-    path: location.hash || location.pathname,
+    path: location.pathname + location.search,
     ref: document.referrer || ''
   });
   // Heartbeat (every 25s) keeps "live visitor" count alive on admin dashboard
   const beat = () => send('/api/analytics/heartbeat', {
-    sessionId: sid, path: location.hash || location.pathname
+    sessionId: sid, path: location.pathname + location.search
   });
   // Course view (called when course-detail page opens)
   window.__trackCourseView = function(courseId){
@@ -5779,7 +5822,7 @@ onSwr('/api/settings/joinSection', (js)=>applyJoinSection(js));
     send('/api/analytics/course-view', { sessionId: sid, courseId: courseId });
   };
   // Track on hash navigation
-  window.addEventListener('hashchange', track);
+  window.addEventListener('tia:navigate', track);
   // Initial + heartbeat
   if (document.readyState === 'complete') track();
   else window.addEventListener('load', track);
@@ -5808,7 +5851,8 @@ window.__updateSeo = function(opts){
     set('meta[property="og:image"]', img);
     set('meta[name="twitter:image"]', img);
   }
-  const url = SITE_ORIGIN_SEO + '/';
+  const _p = window.location.pathname.replace(/\/+$/,'');
+  const url = SITE_ORIGIN_SEO + (_p === '' || _p === '/home' ? '/' : _p);
   set('link[rel="canonical"]', url, 'href');
   set('meta[property="og:url"]', url);
   // Inject Course JSON-LD if course data provided
