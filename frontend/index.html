@@ -2251,7 +2251,7 @@ function cdAbsPdfUrl(u){
     // .pdf extension না থাকলে যোগ করি
     if(/res\.cloudinary\.com\/[^/]+\/(image|raw)\/upload\//i.test(s) && !/\.pdf(\?|#|$)/i.test(s)){
       s = s.replace(/(\?|#|$)/, function(m){ return '.pdf' + (m||''); });
-    }
+    }    
     // ❌ fl_attachment আর যোগ করি না — সেটা forced download করায়, inline view ভেঙে দেয়
     return s;
   }catch{ return u; }
