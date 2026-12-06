@@ -7,15 +7,23 @@
 <title>ইবনে খালদুন ইনস্টিটিউট – অনলাইনে নতুন দক্ষতা অর্জন করুন</title>
 
 <meta name="description" content="ইবনে খালদুন ইনস্টিটিউট - বাংলাদেশের শীর্ষস্থানীয় অনলাইন শিক্ষা প্ল্যাটফর্ম। কুরআন, সীরাহ, ফিকাহ, হাদীস ও আরও অনেক কোর্স।" />
-<meta name="keywords" content="ইবনে খালদুন, Ibn Khaldun Institute, অনলাইন কোর্স, ইসলামিক কোর্স" />
+<meta name="keywords" content="ইবনে খালদুন, ইবনে খালদুন ইনস্টিটিউট, Ibn Khaldun Institute, ibnkhalduninstitute.site, অনলাইন কোর্স, ইসলামিক কোর্স, কুরআন শিক্ষা, হাদীস, ফিকাহ" />
 <meta name="author" content="ইবনে খালদুন ইনস্টিটিউট" />
 <meta name="robots" content="index, follow" />
-<link rel="canonical" href="https://ibnkhalduninstitute.online/" />
+<link rel="canonical" href="https://ibnkhalduninstitute.site/" />
+<link rel="alternate" hreflang="bn" href="https://ibnkhalduninstitute.site/" />
+<link rel="alternate" hreflang="x-default" href="https://ibnkhalduninstitute.site/" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="ইবনে খালদুন ইনস্টিটিউট" />
-<meta property="og:description" content="অনলাইনে নতুন দক্ষতা অর্জন করুন।" />
+<meta property="og:site_name" content="ইবনে খালদুন ইনস্টিটিউট" />
+<meta property="og:locale" content="bn_BD" />
+<meta property="og:url" content="https://ibnkhalduninstitute.site/" />
+<meta property="og:title" content="ইবনে খালদুন ইনস্টিটিউট – অনলাইনে নতুন দক্ষতা অর্জন করুন" />
+<meta property="og:description" content="ইবনে খালদুন ইনস্টিটিউট - বাংলাদেশের শীর্ষস্থানীয় অনলাইন শিক্ষা প্ল্যাটফর্ম। কুরআন, সীরাহ, ফিকাহ, হাদীস ও আরও অনেক কোর্স।" />
 <meta property="og:image" id="og-image" content="" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="ইবনে খালদুন ইনস্টিটিউট – অনলাইনে নতুন দক্ষতা অর্জন করুন" />
+<meta name="twitter:description" content="ইবনে খালদুন ইনস্টিটিউট - বাংলাদেশের শীর্ষস্থানীয় অনলাইন শিক্ষা প্ল্যাটফর্ম। কুরআন, সীরাহ, ফিকাহ, হাদীস ও আরও অনেক কোর্স।" />
+<meta name="twitter:image" id="twitter-image" content="" />
 
 <link rel="preconnect" href="https://ibnkhalduninstitute.onrender.com" crossorigin />
 <script>(function(){try{var u=(location.hostname==="localhost"?"http://localhost:5000":"https://ibnkhalduninstitute.onrender.com")+"/api/health";fetch(u,{cache:"no-store",mode:"cors",keepalive:true}).catch(function(){var i=new Image();i.src=u+"?_="+Date.now();});}catch(e){}})();</script>
@@ -28,7 +36,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"EducationalOrganization","name":"ইবনে খালদুন ইনস্টিটিউট","url":"https://ibnkhalduninstitute.online/"}
+{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","@id":"https://ibnkhalduninstitute.site/#organization","name":"ইবনে খালদুন ইনস্টিটিউট","alternateName":"Ibn Khaldun Institute","url":"https://ibnkhalduninstitute.site/","email":"info@ibnkhalduninstitute.site","areaServed":"BD","inLanguage":"bn"},{"@type":"WebSite","@id":"https://ibnkhalduninstitute.site/#website","url":"https://ibnkhalduninstitute.site/","name":"ইবনে খালদুন ইনস্টিটিউট","inLanguage":"bn","publisher":{"@id":"https://ibnkhalduninstitute.site/#organization"}}]}
 </script>
 
 <!-- Google Analytics -->
@@ -5783,6 +5791,7 @@ onSwr('/api/settings/joinSection', (js)=>applyJoinSection(js));
 // ============================================================
 // DYNAMIC SEO — update title/description/OG when navigating to a course
 // ============================================================
+const SITE_ORIGIN_SEO = 'https://ibnkhalduninstitute.site';
 window.__updateSeo = function(opts){
   if (!opts) return;
   const t = opts.title || document.title;
@@ -5799,7 +5808,7 @@ window.__updateSeo = function(opts){
     set('meta[property="og:image"]', img);
     set('meta[name="twitter:image"]', img);
   }
-  const url = window.location.origin + window.location.pathname + window.location.hash;
+  const url = SITE_ORIGIN_SEO + '/';
   set('link[rel="canonical"]', url, 'href');
   set('meta[property="og:url"]', url);
   // Inject Course JSON-LD if course data provided
@@ -5811,7 +5820,7 @@ window.__updateSeo = function(opts){
       "@type":"Course",
       "name": opts.course.title,
       "description": d || opts.course.shortDescription || '',
-      "provider": { "@type":"Organization", "name":"ইবনে খালদুন ইনস্টিটিউট", "sameAs": location.origin },
+      "provider": { "@type":"Organization", "name":"ইবনে খালদুন ইনস্টিটিউট", "url": SITE_ORIGIN_SEO, "sameAs": SITE_ORIGIN_SEO },
       "image": img || opts.course.thumbnail || '',
       "offers": opts.course.price ? {
         "@type":"Offer", "price": opts.course.price, "priceCurrency":"BDT", "availability":"https://schema.org/InStock"

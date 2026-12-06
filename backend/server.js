@@ -18,6 +18,7 @@ const path       = require('path');
 // ✅ nodemailer সম্পূর্ণ বাদ — Google Apps Script দিয়ে email পাঠানো হচ্ছে
 
 const SITE_NAME = 'ইবনে খালদুন ইনস্টিটিউট';
+const SITE_DOMAIN_URL = 'https://ibnkhalduninstitute.site'; // default public domain (used if FRONTEND_URL is not set)
 // OTP এখন MongoDB-তে রাখা হয় (নিচে Otp model দেখুন) — আগের in-memory Map বাদ
 
 const app        = express();
@@ -52,6 +53,8 @@ app.use(cors({
       process.env.FRONTEND_URL,
       process.env.ADMIN_URL,
       process.env.RENDER_URL,
+      SITE_DOMAIN_URL,
+      'https://www.ibnkhalduninstitute.site',
     ].filter(Boolean);
     if (allowed.includes(origin)) return callback(null, true);
     callback(null, true); // permissive — tighten if you want
@@ -1683,7 +1686,7 @@ app.get('/api/admin/analytics/top-courses', authMiddleware, async (req, res) => 
 // ============================================================
 app.get('/sitemap.xml', async (req, res) => {
   try {
-    const base = process.env.FRONTEND_URL || ('https://' + req.get('host'));
+    const base = process.env.FRONTEND_URL || SITE_DOMAIN_URL;
     const courses = await Course.find({ isActive: true }).select('slug updatedAt').lean();
     const urls = [
       { loc: base + '/', priority: '1.0' },
@@ -1707,7 +1710,7 @@ ${urls.map(u => `<url><loc>${u.loc}</loc>${u.lastmod?`<lastmod>${u.lastmod}</las
 });
 
 app.get('/robots.txt', (req, res) => {
-  const base = process.env.FRONTEND_URL || ('https://' + req.get('host'));
+  const base = process.env.FRONTEND_URL || SITE_DOMAIN_URL;
   res.type('text/plain').send(`User-agent: *
 Allow: /
 Sitemap: ${base}/sitemap.xml
