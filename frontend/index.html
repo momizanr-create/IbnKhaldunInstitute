@@ -11,7 +11,9 @@
 <meta name="keywords" content="ইবনে খালদুন, ইবনে খালদুন ইনস্টিটিউট, Ibn Khaldun Institute, ibnkhalduninstitute.site, অনলাইন কোর্স, ইসলামিক কোর্স, কুরআন শিক্ষা, হাদীস, ফিকাহ" />
 <meta name="author" content="ইবনে খালদুন ইনস্টিটিউট" />
 <meta name="robots" content="index, follow" />
-<link rel="canonical" href="https://ibnkhalduninstitute.site/" />
+<script>/* প্রতিটি পেজের নিজস্ব canonical */
+(function(){var p=location.pathname.replace(/\/+$/,'');if(p==='/home')p='';var l=document.createElement('link');l.rel='canonical';l.href='https://ibnkhalduninstitute.site'+(p||'/');document.head.appendChild(l);})();
+</script>
 <link rel="alternate" hreflang="bn" href="https://ibnkhalduninstitute.site/" />
 <link rel="alternate" hreflang="x-default" href="https://ibnkhalduninstitute.site/" />
 <meta property="og:type" content="website" />
@@ -2537,7 +2539,7 @@ function _runNavSearch(q){
         new RegExp('('+escapeHtml(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),
         '<mark style="background:#fde68a;color:#92400e;border-radius:2px;padding:0 1px">$1</mark>'
       );
-      return `<div class="nsr-item" onclick="closeNavSearchResults();navigate('course-detail','${c._id}')">
+      return `<div class="nsr-item" onclick="closeNavSearchResults();navigate('course-detail','${c.slug||c._id}')">
         <img class="nsr-img" src="${c.thumbnail||'https://via.placeholder.com/46x32?text=C'}" alt="" onerror="this.src='https://via.placeholder.com/46x32?text=C'"/>
         <div class="nsr-info">
           <div class="nsr-title">${titleHl}</div>
@@ -3671,7 +3673,7 @@ async function onCourseSearch(q){
       const matches = (results||[]).slice(0,8);
       if (!matches.length){ box.innerHTML = `<div class="csr-empty">কোনো কোর্স পাওয়া যায়নি</div>`; return; }
       box.innerHTML = matches.map(c=>`
-        <div class="csr-item" onmousedown="navigate('course-detail','${c._id}')">
+        <div class="csr-item" onmousedown="navigate('course-detail','${c.slug||c._id}')">
           <img src="${c.thumbnail||'https://via.placeholder.com/80'}" loading="lazy"/>
           <div class="csr-info">
             <div class="csr-title">${escapeHtml(c.title)}</div>
@@ -3823,7 +3825,7 @@ function courseCard(c){
   const slug = c.slug || c._id;
   const courseUrl = '/course/'+encodeURIComponent(slug);
   return `
-  <a class="card" href="${courseUrl}" onclick="navigate('course-detail','${c._id}');return false;" style="cursor:pointer;display:block;text-decoration:none;color:inherit">
+  <a class="card" href="${courseUrl}" onclick="navigate('course-detail','${c.slug||c._id}');return false;" style="cursor:pointer;display:block;text-decoration:none;color:inherit">
     <div class="card-img">
       <img src="${c.thumbnail||'https://via.placeholder.com/400x250?text=Course'}" loading="lazy"/>
       ${isLive?`<span class="live-pulse">🔴 LIVE</span>`:''}
@@ -3852,12 +3854,18 @@ async function loadCourseDetail(id){
   $('#course-detail-content').innerHTML = '<div class="loading-state"><div class="loader"></div></div>';
   try{
     if (!ALL_COURSES.length) ALL_COURSES = await api('/api/courses');
-    let c = ALL_COURSES.find(x=>x._id===id);
+    let c = ALL_COURSES.find(x=>x._id===id || x.slug===id);
     if (!c) {
       try { c = await api('/api/courses/'+id); } catch{}
     }
     if (!c) throw new Error('কোর্স পাওয়া যায়নি');
     CURRENT_COURSE = c;
+
+    // পুরনো /course/<id> লিংক এলে slug URL-এ বদলে দাও
+    const cleanPath = '/course/'+encodeURIComponent(c.slug || c._id);
+    if (location.pathname.startsWith('/course/') && location.pathname !== cleanPath){
+      history.replaceState(null, '', cleanPath + location.search);
+    }
 
     // Track view + update SEO meta tags for this course
     try { if (window.__trackCourseView) window.__trackCourseView(c._id); } catch(e){}
